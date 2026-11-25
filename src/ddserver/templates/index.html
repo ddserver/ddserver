@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import honeypot %}
+{% from "macros.html" import captcha, honeypot %}
 
 {% block content %}
   {% if motd %}
@@ -65,6 +65,7 @@
               <input class="form-control" type="password" name="password" placeholder="Password"
                      aria-label="Password" autocomplete="current-password" required>
             </div>
+            {{ captcha(captcha_enabled) }}
             <button class="btn btn-primary" type="submit">Login</button>
             <a class="ms-2" href="{{ url_for('auth.lostpass') }}">Lost your password?</a>
           </form>

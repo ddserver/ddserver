@@ -17,7 +17,13 @@ from ddserver import mail, users
 from ddserver.config import SignupConfig
 from ddserver.db import get_session
 from ddserver.models import User, UserStatus
-from ddserver.web.auth import honeypot_filled, mail_url, send_activation_mail
+from ddserver.web.auth import (
+    CAPTCHA_MESSAGE,
+    captcha_failed,
+    honeypot_filled,
+    mail_url,
+    send_activation_mail,
+)
 
 blueprint = Blueprint("signup", __name__)
 
@@ -41,6 +47,10 @@ def signup_post():
     db_session = get_session()
     username = request.form.get("username", "")
     email = request.form.get("email", "")
+
+    if captcha_failed():
+        flash(CAPTCHA_MESSAGE, "danger")
+        return _render_form(username, email)
 
     # Spam protection.
     # A bot gets the answer for a successful sign-up, but nothing is stored or sent.

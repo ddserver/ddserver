@@ -32,6 +32,7 @@ def create_app(config: Config) -> Flask:
         return {
             "password_min_length": config.passwords.min_length,
             "signup_open": config.signup.mode != "closed",
+            "captcha_enabled": config.captcha.enabled,
         }
 
     CSRFProtect(app)

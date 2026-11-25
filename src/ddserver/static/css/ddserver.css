@@ -169,6 +169,20 @@ a.btn {
 }
 
 /*
+ * Make the captcha widget (ALTCHA) look similar to form fields
+ */
+altcha-widget {
+  display: block;
+  --altcha-max-width: 100%;
+  --altcha-padding: 0.5rem;
+  --altcha-border-color: #ccc;
+  --altcha-border-radius: var(--bs-border-radius);
+  --altcha-checkbox-size: 18px;
+  --altcha-checkbox-border-radius: 3px;
+  --altcha-color-primary: var(--bs-link-color);
+}
+
+/*
  * buttons
  */
 .btn-primary,

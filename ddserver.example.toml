@@ -57,6 +57,14 @@ base_url = "https://ddserver.example.org"
 # notify_admins = true
 
 
+[captcha]
+
+# A proof of work (ALTCHA) on login, sign-up and lost password.
+# Needs JavaScript in the browser.
+#
+# enabled = false
+
+
 [motd]
 
 # Extra notification (motd) shown on the start page.

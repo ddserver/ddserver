@@ -75,6 +75,12 @@ class SignupConfig:
 
 
 @dataclass(frozen=True)
+class CaptchaConfig:
+    # ALTCHA proof of work on login, sign-up and lost password pages.
+    enabled: bool = False
+
+
+@dataclass(frozen=True)
 class MotdConfig:
     # HTML file shown on the start page, read on every request. Without one, or if
     # the file is missing or empty, nothing is shown.
@@ -126,6 +132,7 @@ class Config:
     database: DatabaseConfig
     passwords: PasswordConfig
     signup: SignupConfig
+    captcha: CaptchaConfig
     motd: MotdConfig
     hosts: HostsConfig
     dns: DnsConfig

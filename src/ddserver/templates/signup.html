@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import honeypot %}
+{% from "macros.html" import captcha, honeypot %}
 
 {% block content %}
   <div class="row">
@@ -44,6 +44,7 @@
                      value="{{ email }}" autocomplete="email" required>
             </div>
           </div>
+          {{ captcha(captcha_enabled) }}
           <a class="btn btn-secondary" href="{{ url_for('public.index') }}">Cancel</a>
           <button class="btn btn-primary" type="submit">Sign up</button>
         </form>

@@ -16,6 +16,7 @@ from flask import (
     current_app,
     flash,
     g,
+    jsonify,
     redirect,
     render_template,
     request,
@@ -24,13 +25,16 @@ from flask import (
 )
 from flask_wtf.csrf import CSRFError
 
-from ddserver import mail, users
+from ddserver import captcha, mail, users
 from ddserver.db import get_session
 from ddserver.models import User, UserStatus
 
 log = logging.getLogger(__name__)
 
 blueprint = Blueprint("auth", __name__)
+
+# Shown when the captcha is on and the form comes without a valid solution.
+CAPTCHA_MESSAGE = "Please confirm that you are not a robot."
 
 # The name of the honeypot field in the forms which work without login.
 HONEYPOT_FIELD = "website"
@@ -54,6 +58,18 @@ def honeypot_filled() -> bool:
 
     log.warning("honeypot filled in: %s from %s", request.path, request.remote_addr)
     return True
+
+
+def captcha_failed() -> bool:
+    """Return whether the captcha is on and the form has no valid solution for it."""
+    config = current_app.extensions["ddserver.config"]
+
+    if not config.captcha.enabled:
+        return False
+
+    return not captcha.verify(
+        config.web.secret_key, request.form.get(captcha.FIELD, "")
+    )
 
 
 def mail_url(endpoint: str, **values: str) -> str:
@@ -140,8 +156,26 @@ def csrf_error(error: CSRFError):
     return redirect(url_for("public.index"))
 
 
+@blueprint.get("/captcha/challenge")
+def captcha_challenge():
+    """A new challenge for the captcha widget, fetched when the user ticks its box."""
+    config = current_app.extensions["ddserver.config"]
+
+    if not config.captcha.enabled:
+        abort(404)
+
+    response = jsonify(captcha.create_challenge(config.web.secret_key))
+    response.headers["Cache-Control"] = "no-store"
+
+    return response
+
+
 @blueprint.post("/login")
 def login():
+    if captcha_failed():
+        flash(CAPTCHA_MESSAGE, "danger")
+        return redirect(url_for("public.index"))
+
     db_session = get_session()
     user = None
 
@@ -210,6 +244,10 @@ def lostpass():
 
 @blueprint.post("/lostpass")
 def lostpass_post():
+    if captcha_failed():
+        flash(CAPTCHA_MESSAGE, "danger")
+        return redirect(url_for("auth.lostpass"))
+
     config = current_app.extensions["ddserver.config"]
     user = None
 
