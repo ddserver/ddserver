@@ -127,6 +127,16 @@ class MailConfig:
 
 
 @dataclass(frozen=True)
+class LoggingConfig:
+    # The least important messages to log: `debug`, `info`, `warning` or `error`.
+    level: str = "info"
+
+    def __post_init__(self):
+        if self.level not in ("debug", "info", "warning", "error"):
+            raise ConfigError("logging.level: expected debug, info, warning or error")
+
+
+@dataclass(frozen=True)
 class Config:
     web: WebConfig
     database: DatabaseConfig
@@ -137,6 +147,7 @@ class Config:
     hosts: HostsConfig
     dns: DnsConfig
     mail: MailConfig
+    logging: LoggingConfig
 
 
 def load_config(path: Path) -> Config:

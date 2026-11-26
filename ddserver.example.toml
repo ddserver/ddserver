@@ -127,3 +127,12 @@ base_url = "https://ddserver.example.org"
 #
 # username = ""
 # password = ""
+
+
+[logging]
+
+# Supported loglevels: "debug", "info", "warning" or "error".
+# Updates which change an address are logged as info, updates without a change
+# as debug. Failed logins are logged as warning.
+#
+# level = "info"

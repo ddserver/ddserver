@@ -10,6 +10,7 @@ StateDirectory=ddserver
 StateDirectoryMode=0750
 WorkingDirectory=/var/lib/ddserver
 ExecStart=/opt/ddserver/bin/gunicorn --bind 127.0.0.1:8080 --workers 2 --no-control-socket ddserver.wsgi:app
+SyslogIdentifier=ddserver
 Restart=on-failure
 
 # Hardening

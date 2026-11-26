@@ -47,6 +47,17 @@ def log_in(user: User) -> None:
     session["fingerprint"] = users.password_fingerprint(user)
 
 
+def log_auth_failure(message: str, *args) -> None:
+    """Log a failed login, in the fixed format which fail2ban looks for:
+    `auth failure from ADDRESS: ...`.
+
+    The address comes first. Values sent by the client belong in `args` and are
+    formatted with `%r` in `message`: quoted, with line breaks escaped, so that they
+    cannot add a line or a second address.
+    """
+    log.warning("auth failure from %s: " + message, request.remote_addr, *args)
+
+
 def honeypot_filled() -> bool:
     """Return whether the hidden honeypot field of the form was filled in.
 
@@ -56,7 +67,7 @@ def honeypot_filled() -> bool:
     if not request.form.get(HONEYPOT_FIELD, ""):
         return False
 
-    log.warning("honeypot filled in: %s from %s", request.path, request.remote_addr)
+    log_auth_failure("honeypot, %s", request.path)
     return True
 
 
@@ -177,16 +188,18 @@ def login():
         return redirect(url_for("public.index"))
 
     db_session = get_session()
+    username = request.form.get("username", "")
     user = None
 
     # Spam protection
     # A bot gets the answer for a wrong password, without the cost of checking it.
     if not honeypot_filled():
         user = users.authenticate(
-            db_session,
-            request.form.get("username", ""),
-            request.form.get("password", ""),
+            db_session, username, request.form.get("password", "")
         )
+
+        if user is None:
+            log_auth_failure("login, user %r", username)
 
     if user is None:
         flash("Wrong username or password.", "danger")
@@ -194,6 +207,7 @@ def login():
 
     db_session.commit()
     log_in(user)
+    log.info("login from %s: user %r", request.remote_addr, user.username)
 
     return redirect(url_for("public.index"))
 
@@ -249,11 +263,19 @@ def lostpass_post():
         return redirect(url_for("auth.lostpass"))
 
     config = current_app.extensions["ddserver.config"]
+    login = request.form.get("login", "")
     user = None
 
     # Spam protection
     if not honeypot_filled():
-        user = users.find_user(get_session(), request.form.get("login", ""))
+        user = users.find_user(get_session(), login)
+
+        log.info(
+            "lost password from %s: %r, %s",
+            request.remote_addr,
+            login,
+            "mail sent" if user and user.status == UserStatus.ACTIVE else "no mail",
+        )
 
     if user is not None and user.status == UserStatus.ACTIVE:
         token = users.reset_token(config.web.secret_key, user)

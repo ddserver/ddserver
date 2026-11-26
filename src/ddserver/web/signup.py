@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Sign-up: new users choose a username and get an activation mail."""
 
+import logging
+
 from flask import (
     Blueprint,
     abort,
@@ -24,6 +26,8 @@ from ddserver.web.auth import (
     mail_url,
     send_activation_mail,
 )
+
+log = logging.getLogger(__name__)
 
 blueprint = Blueprint("signup", __name__)
 
@@ -70,8 +74,14 @@ def signup_post():
 
         if existing is None:
             _sign_up(username, email)
+            log.info("sign-up from %s: new user %r", request.remote_addr, username)
         else:
             _send_to_existing_user(existing)
+            log.info(
+                "sign-up from %s: address of user %r",
+                request.remote_addr,
+                existing.username,
+            )
 
     except users.UserError as e:
         flash(f"{e}.", "danger")

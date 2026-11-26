@@ -5,7 +5,7 @@ from pathlib import Path
 import click
 from sqlalchemy.orm import Session
 
-from ddserver import db, dns, hosts, mail, users, zones
+from ddserver import db, dns, hosts, logging, mail, users, zones
 from ddserver.app import create_app
 from ddserver.config import DEFAULT_PATH, ConfigError, load_config
 
@@ -27,6 +27,8 @@ def main(ctx: click.Context, config_path: Path):
         ctx.obj = load_config(config_path)
     except ConfigError as e:
         raise click.ClickException(str(e)) from e
+
+    logging.setup(ctx.obj.logging.level)
 
 
 @main.command()

@@ -9,7 +9,12 @@ the default path.
 import os
 from pathlib import Path
 
+from ddserver import logging
 from ddserver.app import create_app
 from ddserver.config import DEFAULT_PATH, load_config
 
-app = create_app(load_config(Path(os.environ.get("DDSERVER_CONFIG", DEFAULT_PATH))))
+config = load_config(Path(os.environ.get("DDSERVER_CONFIG", DEFAULT_PATH)))
+# Before the app, so that Flask does not add a handler of its own.
+logging.setup(config.logging.level)
+
+app = create_app(config)

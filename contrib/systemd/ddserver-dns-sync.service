@@ -11,6 +11,7 @@ StateDirectory=ddserver
 StateDirectoryMode=0750
 WorkingDirectory=/var/lib/ddserver
 ExecStart=/opt/ddserver/bin/ddserver dns sync
+SyslogIdentifier=ddserver
 
 # Hardening
 NoNewPrivileges=yes

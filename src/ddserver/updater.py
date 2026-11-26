@@ -8,7 +8,6 @@ as there is one password per host. Commit to DB is done by the caller.
 
 import enum
 import ipaddress
-import logging
 from dataclasses import dataclass, field
 
 from sqlalchemy import select
@@ -22,8 +21,6 @@ from ddserver.hosts import (
 )
 from ddserver.models import Host, User, UserStatus, Zone
 from ddserver.passwords import hash_password, needs_rehash, verify_password
-
-log = logging.getLogger(__name__)
 
 # Limit of the original Dyn service
 MAX_HOSTNAMES = 20
@@ -87,7 +84,6 @@ def update(
         return Response(ResponseCode.NOHOST)
 
     if not verify_password(password, host.password):
-        log.warning("wrong password for host %s.%s", host.name, host.zone.name)
         return Response(ResponseCode.BADAUTH)
 
     if host.user.status != UserStatus.ACTIVE:
