@@ -68,7 +68,7 @@ def _log_results(
         log.warning("update from %s: numhost", request.remote_addr)
         return
 
-    for hostname, result in zip(hostnames.split(","), results):
+    for hostname, result in zip(hostnames.split(","), results, strict=True):
         if result.code in (ResponseCode.BADAUTH, ResponseCode.NOHOST):
             log_auth_failure("update %s, user %r, host %r", result, username, hostname)
             continue
