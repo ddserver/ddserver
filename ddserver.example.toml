@@ -77,6 +77,19 @@ base_url = "https://ddserver.example.org"
 # public = false
 
 
+[legal]
+
+# Imprint and privacy policy, linked at the bottom of every page. Either an HTML
+# file, which ddserver shows at /imprint or /privacy in its own layout (read on
+# every request, so changes need no restart), or the URL of a page elsewhere.
+# Not both for the same page. Without either, there is no link.
+#
+# imprint_file = "/etc/ddserver/imprint.html"
+# imprint_url = "https://example.org/imprint"
+# privacy_file = "/etc/ddserver/privacy.html"
+# privacy_url = "https://example.org/privacy"
+
+
 [hosts]
 
 # Names which users cannot register, in any zone.

@@ -30,6 +30,18 @@ html {
   padding: 20px;
 }
 
+/* Imprint and privacy policy, below the content of every page. */
+.footer {
+  padding: 0 20px 20px;
+  font-size: 0.9rem;
+  display: flex;
+  gap: 1.5rem;
+}
+
+.footer a {
+  color: var(--bs-secondary-color);
+}
+
 /*
  * headings
  */

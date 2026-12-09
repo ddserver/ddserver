@@ -87,5 +87,24 @@
     {% block content %}
     {% endblock %}
   </main>
+
+  {#
+    Imprint and privacy policy from `[legal]`: a page of ddserver if a file is set,
+    otherwise a link to the URL. Without either, no link.
+  #}
+  {% macro legal_link(file, url, endpoint, label) %}
+    {% if file %}
+      <a href="{{ url_for(endpoint) }}">{{ label }}</a>
+    {% elif url %}
+      <a href="{{ url }}">{{ label }}</a>
+    {% endif %}
+  {% endmacro %}
+
+  {% if legal.imprint_file or legal.imprint_url or legal.privacy_file or legal.privacy_url %}
+    <footer class="container footer">
+      {{ legal_link(legal.imprint_file, legal.imprint_url, 'public.imprint', 'Imprint') }}
+      {{ legal_link(legal.privacy_file, legal.privacy_url, 'public.privacy', 'Privacy policy') }}
+    </footer>
+  {% endif %}
 </body>
 </html>

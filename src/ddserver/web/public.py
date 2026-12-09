@@ -3,7 +3,7 @@
 import logging
 from pathlib import Path
 
-from flask import Blueprint, current_app, g, render_template, request
+from flask import Blueprint, abort, current_app, g, render_template, request
 from sqlalchemy import func, select
 
 from ddserver import hosts
@@ -18,7 +18,7 @@ blueprint = Blueprint("public", __name__)
 @blueprint.get("/")
 def index():
     config = current_app.extensions["ddserver.config"]
-    motd = _motd(config.motd.file) if g.user or config.motd.public else None
+    motd = _read_html(config.motd.file) if g.user or config.motd.public else None
 
     if not g.user:
         return render_template("index.html", motd=motd)
@@ -40,8 +40,32 @@ def index():
     )
 
 
-def _motd(file: str) -> str | None:
-    """Return the start page text from `file`. It is HTML, written by the admin."""
+@blueprint.get("/imprint")
+def imprint():
+    return _legal_page("Imprint", "imprint_file")
+
+
+@blueprint.get("/privacy")
+def privacy():
+    return _legal_page("Privacy policy", "privacy_file")
+
+
+def _legal_page(title: str, option: str):
+    """Show the HTML file of `option` in `[legal]`; 404 without one."""
+    config = current_app.extensions["ddserver.config"]
+    text = _read_html(getattr(config.legal, option))
+
+    if text is None:
+        abort(404)
+
+    return render_template("legal.html", title=title, text=text)
+
+
+def _read_html(file: str) -> str | None:
+    """Return the text of `file`, or `None` if it is not set, missing or empty.
+
+    It is HTML, written by the admin (motd, imprint, privacy policy).
+    """
     if not file:
         return None
 
@@ -51,7 +75,7 @@ def _motd(file: str) -> str | None:
         # Deleting the file is the way to remove the text.
         return None
     except (OSError, UnicodeDecodeError) as e:
-        log.warning("cannot read motd file %s: %s", file, e)
+        log.warning("cannot read %s: %s", file, e)
         return None
 
     return text if text.strip() else None

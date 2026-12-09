@@ -90,6 +90,28 @@ class MotdConfig:
 
 
 @dataclass(frozen=True)
+class LegalConfig:
+    # Imprint and privacy policy, linked at the bottom of every page. Either an HTML
+    # file, which ddserver shows at /imprint or /privacy (read on every request), or
+    # the URL of a page elsewhere. Without either, there is no link.
+    imprint_file: str = ""
+    imprint_url: str = ""
+    privacy_file: str = ""
+    privacy_url: str = ""
+
+    def __post_init__(self):
+        for page in ("imprint", "privacy"):
+            file = getattr(self, f"{page}_file")
+            url = getattr(self, f"{page}_url")
+
+            if file and url:
+                raise ConfigError(f"legal.{page}_url: either {page}_file or {page}_url")
+
+            if url and not url.startswith(("http://", "https://")):
+                raise ConfigError(f"legal.{page}_url: expected http:// or https://")
+
+
+@dataclass(frozen=True)
 class HostsConfig:
     # Names which users cannot register.
     reserved: tuple[str, ...] = ()
@@ -144,6 +166,7 @@ class Config:
     signup: SignupConfig
     captcha: CaptchaConfig
     motd: MotdConfig
+    legal: LegalConfig
     hosts: HostsConfig
     dns: DnsConfig
     mail: MailConfig

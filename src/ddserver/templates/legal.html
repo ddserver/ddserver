@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - ddserver{% endblock %}
+
+{% block content %}
+  {# Trusted HTML: only the admin can write the file. #}
+  <div class="legal">{{ text|safe }}</div>
+{% endblock %}

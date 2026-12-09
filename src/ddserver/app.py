@@ -27,12 +27,13 @@ def create_app(config: Config) -> Flask:
 
     # config variables to be accessed in templates
     @app.context_processor
-    def template_settings() -> dict[str, int | bool]:
+    def template_settings() -> dict[str, object]:
         config = app.extensions["ddserver.config"]
         return {
             "password_min_length": config.passwords.min_length,
             "signup_open": config.signup.mode != "closed",
             "captcha_enabled": config.captcha.enabled,
+            "legal": config.legal,
         }
 
     CSRFProtect(app)
