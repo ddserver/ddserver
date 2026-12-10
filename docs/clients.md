@@ -1,8 +1,15 @@
 # Update clients
 
-Clients use the dyndns2 protocol to update their domain names. 
-Login with your **username** and the **password of
-the hostname** (not your account password), via HTTP Basic auth.
+Clients use the dyndns2 protocol to update their domain names with their
+current IP addresses. The credentials use your **username** and the 
+individual **password of the hostname** (not your account password),
+via HTTP Basic auth.
+
+The update protocol comes from DynDNS, which describes it in
+[Perform Update](https://help.dyn.com/perform-update.html) and
+[Return Codes](https://help.dyn.com/return-codes.html). 
+
+This page describes how ddserver implements it.
 
 ## Request
 

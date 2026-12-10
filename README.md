@@ -1,10 +1,14 @@
 ddserver - A dynamic DNS service
 ================================
 
-ddserver is a self-hosted dynamic DNS service. Users add hostnames in your DNS
-zones and update their addresses with the dyndns2 protocol (routers, ddclient,
-curl). ddserver publishes the changes to your DNS server by dynamic updates
-(RFC 2136).
+ddserver is a self-hosted dynamic DNS service. 
+
+It provides a web application for user and zone management, accepts dynamic
+DNS updates via the dyndns2 protocol, and publishes these updates to a DNS
+server using DNSUPDATE (RFC 2136).
+
+Users can add one or more hostnames to your DNS zones and update the IP 
+addresses using their home routers, ddclient, or curl.
 
 
 Features
@@ -34,8 +38,8 @@ Python 3.12 or newer, [uv](https://docs.astral.sh/uv/).
 Clone this repository, and run the following.
 
 ```sh
-cp ddserver.example.toml ddserver.toml   # set secret_key, base_url,
-                                         # url = "sqlite:///ddserver.db"
+cp ddserver.example.toml ddserver.toml   # set at least secret_key and base_url.
+                                         # default db url = "sqlite:///ddserver.db"
 uv run ddserver --config ddserver.toml db upgrade
 uv run ddserver --config ddserver.toml user add --admin USERNAME EMAIL
 uv run ddserver --config ddserver.toml run --debug

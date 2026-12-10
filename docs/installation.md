@@ -1,7 +1,8 @@
 # Installation
 
-ddserver in a virtual environment in `/opt/ddserver`, gunicorn as WSGI server,
-Caddy for HTTPS, systemd for the services. Example files are in `contrib/`.
+The recommended installation suggests running ddserver in a virtual environment
+in `/opt/ddserver`, use gunicorn as WSGI server, Caddy for HTTPS, and systemd
+for the services. Example files are in `contrib/`.
 
 ## Install
 
@@ -40,13 +41,13 @@ for a description of all possible options. Restart ddserver after changes to the
 configuration file.
 
 Edit `/etc/ddserver/ddserver.toml`: Set at least `secret_key` and `base_url`,
-the `[dns]` and `[mail]` sections, and `proxies = 1` behind Caddy. See
-[DNS server setup](dns.md).
+the `[dns]` and `[mail]` sections, and `proxies = 1` if ddserver runs behind
+Caddy. See [DNS server setup](dns.md).
 
 ## Run commands as the user ddserver
 
 The database belongs to the user `ddserver`. Run every `ddserver` command as this
-user, otherwise file permissions will be wrong.
+user, otherwise file permissions will be wrong. 
 
 ```sh
 alias ddserver='sudo -u ddserver /opt/ddserver/bin/ddserver'
@@ -65,17 +66,26 @@ ddserver zone add dyn.example.org
 systemctl enable --now ddserver.service ddserver-dns-sync.timer
 ```
 
-Add `contrib/caddy/Caddyfile` (with your hostname) to the Caddy configuration and
-reload Caddy.
+Add `contrib/caddy/Caddyfile` (with your hostname) to the Caddy configuration
+(i.e., `/etc/caddy/Caddyfile`) and reload Caddy.
 
 ## Check
 
-- `https://ddserver.example.org/nic/ip` shows your public address. `127.0.0.1`:
-  `proxies` is not set; a wrong address: `proxies` is too high.
-- `ddserver mail test ADDRESS` sends a test mail.
-- Logs: `journalctl -u ddserver -u ddserver-dns-sync`.
+- Visit `https://ddserver.example.org/nic/ip` and check whether it shows your
+  public address. `127.0.0.1`: `proxies` is not set; a wrong address: `proxies`
+  is too high.
+- Run `ddserver mail test ADDRESS` to send a test mail.
+- Check the logs using `journalctl -u ddserver -u ddserver-dns-sync`.
 
-## Update
+## Logging
+
+ddserver logs to the journal, with priorities: `journalctl -u ddserver -p warning`
+shows only problems and failed logins. `[logging] level` in the configuration
+chooses how much is logged; at `debug` level, even updates without a change get logged.
+
+## Upgrade
+
+To upgrade ddserver, use the already checked-out repository or get a new clone.
 
 ```sh
 git -C /usr/local/src/ddserver pull
