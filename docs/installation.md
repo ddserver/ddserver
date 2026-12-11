@@ -44,6 +44,13 @@ Edit `/etc/ddserver/ddserver.toml`: Set at least `secret_key` and `base_url`,
 the `[dns]` and `[mail]` sections, and `proxies = 1` if ddserver runs behind
 Caddy. See [DNS server setup](dns.md).
 
+Optional, so that clients can ask for their IPv4 and IPv6 address separately: add
+two names for the server, one with only an A record (e.g. `ipv4.ddserver.example.org`)
+and one with only an AAAA record (`ipv6.…`). Add them to the Caddy site address
+(`ddserver.example.org, ipv4.ddserver.example.org, ipv6.ddserver.example.org`),
+set `ipv4_url` and `ipv6_url` in `[web]`, and add `ipv4` and `ipv6` to
+`[hosts] reserved` if they are in a zone of ddserver.
+
 ## Run commands as the user ddserver
 
 The database belongs to the user `ddserver`. Run every `ddserver` command as this

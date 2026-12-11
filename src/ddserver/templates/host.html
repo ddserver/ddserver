@@ -150,11 +150,20 @@
               <pre class="mb-0"><code>protocol=dyndns2
 ssl={{ 'yes' if request.scheme == 'https' else 'no' }}
 server={{ request.host }}
-usev4=webv4
-webv4={{ url_for('nic.ip', _external=True) }}
-login={{ username }}
+login='{{ username }}'
 password='&lt;host password&gt;'
+usev4=webv4
+webv4={{ ipv4_url }}
+{%- if ipv6_url %}
+usev6=webv6
+webv6={{ ipv6_url }}
+{%- endif %}
 {{ fqdn }}</code></pre>
+              <p class="mt-3 mb-0">
+                ddclient misreads some special characters in passwords, such as
+                <code>#</code> or <code>\</code>, even in quotes. If it answers
+                <code>badauth</code>, choose a host password without them.
+              </p>
             </div>
             <div class="tab-pane fade" id="client-fritzbox" role="tabpanel" tabindex="0">
               <p>

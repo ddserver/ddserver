@@ -12,6 +12,13 @@ secret_key = "change-me"
 #
 base_url = "https://ddserver.example.org"
 
+# Address of /nic/ip under a name with only an A record, and under one with only
+# an AAAA record. Clients may ask them for their IPv4 and IPv6 address; used by
+# the client examples in the web interface.
+#
+# ipv4_url = "https://ipv4.ddserver.example.org/nic/ip"
+# ipv6_url = "https://ipv6.ddserver.example.org/nic/ip"
+
 # Number of reverse proxies in front of ddserver (usually 0 or 1). ddserver
 # takes the client address and the scheme from their X-Forwarded-* headers.
 # Set this only behind a proxy: otherwise clients could fake their address.

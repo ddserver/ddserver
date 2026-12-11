@@ -170,10 +170,14 @@ def _get_own_host(host_id: int) -> Host:
 
 def _render_details(host: Host):
     """Show the page of `host`, keeping what was entered in the form."""
+    web = current_app.extensions["ddserver.config"].web
+
     return render_template(
         "host.html",
         host=host,
         form=request.form,
+        ipv4_url=web.ipv4_url or url_for("nic.ip", _external=True),
+        ipv6_url=web.ipv6_url,
     )
 
 

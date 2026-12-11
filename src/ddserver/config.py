@@ -28,10 +28,18 @@ class WebConfig:
     # Number of reverse proxies in front of ddserver,
     # whose `X-Forwarded-*` headers are trusted.
     proxies: int = 0
+    # Addresses of /nic/ip on names with only an A or only an AAAA record, so
+    # that clients can ask for their IPv4 or IPv6 address. For the client examples.
+    ipv4_url: str = ""
+    ipv6_url: str = ""
 
     def __post_init__(self):
-        if not self.base_url.startswith(("http://", "https://")):
-            raise ConfigError("web.base_url: expected http:// or https://")
+        for option in ("base_url", "ipv4_url", "ipv6_url"):
+            value = getattr(self, option)
+            if (value or option == "base_url") and not value.startswith(
+                ("http://", "https://")
+            ):
+                raise ConfigError(f"web.{option}: expected http:// or https://")
 
         if self.proxies < 0:
             raise ConfigError("web.proxies: expected 0 or more")

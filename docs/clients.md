@@ -62,11 +62,23 @@ Install ddclient and use the following configuration.
 protocol=dyndns2
 ssl=yes
 server=ddserver.example.org
-login=USERNAME
+login='USERNAME'
 password='HOSTPASSWORD'
-usev4=webv4, webv4=https://ddserver.example.org/nic/ip
+usev4=webv4
+webv4=https://ipv4.ddserver.example.org/nic/ip
+usev6=webv6
+webv6=https://ipv6.ddserver.example.org/nic/ip
 myhost.dyn.example.org
 ```
+
+- `ipv4.` and `ipv6.` are names of the server with only an A or only an AAAA
+  record, so that `/nic/ip` returns the address of that protocol. Without them,
+  use `https://ddserver.example.org/nic/ip` for `webv4` and leave out `usev6`
+  and `webv6`. The host page in the web interface shows the configuration for
+  your server.
+- ddclient misreads some special characters in passwords, such as `#` or `\`,
+  even in quotes. If it answers `badauth` although the password is right, choose
+  a host password without them.
 
 ## Routers
 
@@ -80,3 +92,44 @@ Choose "dyndns2", "DynDNS" or a custom provider with:
 
 Credentials in the URL (`?username=...&password=...`) do not work; only HTTP
 Basic auth does.
+
+### OpenWrt
+
+Install `ddns-scripts`, `curl` and `ca-bundle` for HTTPS. In `/etc/config/ddns`:
+
+```
+config service 'ddserver'
+	option enabled '1'
+	option domain 'myhost.dyn.example.org'
+	option lookup_host 'myhost.dyn.example.org'
+	option username 'USERNAME'
+	option password 'HOSTPASSWORD'
+	option update_url 'https://[USERNAME]:[PASSWORD]@ddserver.example.org/nic/update?hostname=[DOMAIN]&myip=[IP]'
+	option use_https '1'
+	option cacert '/etc/ssl/certs'
+	option dns_server '192.0.2.53'
+```
+
+Then `/etc/init.d/ddns restart`; the log is in `logread -e ddns`.
+
+- `[USERNAME]:[PASSWORD]@` in the URL is sent as HTTP Basic auth.
+- Give the hostname a first address in the web interface. ddns-scripts looks up
+  `lookup_host` before each update and, if that fails, retries instead of sending
+  the update, forever.
+- `dns_server` is the primary DNS server of the zone: a local resolver may remember
+  for a while that the name did not exist.
+
+### UniFi
+
+Settings → Internet → the WAN connection → Dynamic DNS:
+
+- Service: `Custom`
+- Hostname: `myhost.dyn.example.org`
+- Username: your username
+- Password: the password of the hostname
+- Server: `ddserver.example.org/nic/update?hostname=%h&myip=%i`, without
+  `https://`
+
+UniFi sends an update only when its address changes, so give the hostname a first
+address in the web interface. To see what it sends, log in with SSH and run
+`inadyn -1 -l debug -n -f /run/ddns-<interface>-inadyn.conf`.
