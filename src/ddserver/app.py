@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """The Flask application."""
 
+import logging
+
 from flask import Flask
 from flask_wtf.csrf import CSRFProtect
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -8,6 +10,8 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 from ddserver import db
 from ddserver.config import Config
 from ddserver.web import account, admin, auth, hosts, nic, public, signup
+
+log = logging.getLogger(__name__)
 
 
 def create_app(config: Config) -> Flask:
@@ -25,6 +29,12 @@ def create_app(config: Config) -> Flask:
         n = config.web.proxies
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=n, x_proto=n, x_host=n)
 
+    # Once at the start, as the pages and their links are just left out otherwise.
+    for option in ("imprint_file", "privacy_file"):
+        file = getattr(config.legal, option)
+        if file and public.read_html(file) is None:
+            log.warning("legal.%s: no text in %s", option, file)
+
     # config variables to be accessed in templates
     @app.context_processor
     def template_settings() -> dict[str, object]:
@@ -34,6 +44,8 @@ def create_app(config: Config) -> Flask:
             "signup_open": config.signup.mode != "closed",
             "captcha_enabled": config.captcha.enabled,
             "legal": config.legal,
+            # For the links to the files of `[legal]`.
+            "read_html": public.read_html,
         }
 
     CSRFProtect(app)

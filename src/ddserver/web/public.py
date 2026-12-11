@@ -18,7 +18,7 @@ blueprint = Blueprint("public", __name__)
 @blueprint.get("/")
 def index():
     config = current_app.extensions["ddserver.config"]
-    motd = _read_html(config.motd.file) if g.user or config.motd.public else None
+    motd = read_html(config.motd.file) if g.user or config.motd.public else None
 
     if not g.user:
         return render_template("index.html", motd=motd)
@@ -53,7 +53,7 @@ def privacy():
 def _legal_page(title: str, option: str):
     """Show the HTML file of `option` in `[legal]`; 404 without one."""
     config = current_app.extensions["ddserver.config"]
-    text = _read_html(getattr(config.legal, option))
+    text = read_html(getattr(config.legal, option))
 
     if text is None:
         abort(404)
@@ -61,7 +61,7 @@ def _legal_page(title: str, option: str):
     return render_template("legal.html", title=title, text=text)
 
 
-def _read_html(file: str) -> str | None:
+def read_html(file: str) -> str | None:
     """Return the text of `file`, or `None` if it is not set, missing or empty.
 
     It is HTML, written by the admin (motd, imprint, privacy policy).

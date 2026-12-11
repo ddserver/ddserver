@@ -26,15 +26,24 @@ html {
 /*
  * main content
  */
+/* At least as high as the window, so that the footer is at its bottom on short pages. */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
 .main {
+  flex-grow: 1;
   padding: 20px;
 }
 
 /* Imprint and privacy policy, below the content of every page. */
 .footer {
-  padding: 0 20px 20px;
+  padding: 2rem 20px 20px;
   font-size: 0.9rem;
   display: flex;
+  justify-content: center;
   gap: 1.5rem;
 }
 
